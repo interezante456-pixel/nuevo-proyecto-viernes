@@ -1,0 +1,127 @@
+@model Final_proyecto.Models.Cliente;
+@{
+    ViewData["Title"] = "Editar Cliente";
+}
+<div class="page-header">
+    <h2><i class="bi bi-pencil" style="color:var(--accent-blue);margin-right:10px;"></i>Editar Cliente</h2>
+</div>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body">
+                <form asp-controller="Cliente" asp-action="Editar" method="post" autocomplete="off" id="formEditCliente" onsubmit="return validarCliente()">
+                    <input asp-for="ID_Cliente" hidden />
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Nombres</label>
+                            <input class="form-control-dark w-100" asp-for="Nombres" type="text" required id="editNombres" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Apellidos</label>
+                            <input class="form-control-dark w-100" asp-for="Apellidos" type="text" required id="editApellidos" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Tipo de Documento</label>
+                            <select class="form-select-dark w-100" asp-for="TipoDocumento" required id="selectTipoDoc" onchange="actualizarValidacionDoc()">
+                                <option value="">Seleccione</option>
+                                <option value="DNI">DNI</option>
+                                <option value="RUC">RUC</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Número de Documento</label>
+                            <input class="form-control-dark w-100" asp-for="NumeroDocumento" type="text" required id="inputNumDoc" />
+                            <small id="docHelp" style="color:var(--text-muted);font-size:0.75rem;"></small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Teléfono</label>
+                            <input class="form-control-dark w-100" asp-for="Telefono" type="text" required maxlength="9" id="inputTelefono" />
+                            <small style="color:var(--text-muted);font-size:0.75rem;">9 dígitos, debe empezar con 9</small>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Correo Electrónico</label>
+                            <input class="form-control-dark w-100" asp-for="Correo" type="email" id="editCorreoCliente" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Dirección</label>
+                            <input class="form-control-dark w-100" asp-for="Direccion" type="text" id="editDireccion" />
+                        </div>
+                    </div>
+                    <div id="errorValidacion" class="alert-custom-danger" style="display:none;margin-bottom:16px;"></div>
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn-emerald" type="submit" id="btnGuardarEditCliente"><i class="bi bi-check-lg"></i> Guardar</button>
+                        <a asp-controller="Cliente" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverEditCliente"><i class="bi bi-arrow-left"></i> Volver</a>
+                    </div>
+                </form>
+                @if (ViewData["Mensaje"] != null)
+                {
+                    <div class="alert-custom-danger mt-3">
+                        <i class="bi bi-exclamation-circle"></i> @ViewData["Mensaje"]
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function actualizarValidacionDoc() {
+            var tipo = document.getElementById('selectTipoDoc').value;
+            var input = document.getElementById('inputNumDoc');
+            var help = document.getElementById('docHelp');
+            if (tipo === 'DNI') { input.maxLength = 8; help.textContent = 'DNI: Exactamente 8 dígitos'; }
+            else if (tipo === 'RUC') { input.maxLength = 11; help.textContent = 'RUC: 11 dígitos, empieza con 10 o 20'; }
+            else { input.maxLength = 11; help.textContent = ''; }
+        }
+        function validarCliente() {
+            var errorDiv = document.getElementById('errorValidacion');
+            errorDiv.style.display = 'none';
+
+            // Validar nombres
+            var nombres = document.getElementById('editNombres').value.trim();
+            var nameRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
+            if (nombres === "" || !nameRegex.test(nombres)) {
+                errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> Los nombres solo deben contener letras y espacios';
+                errorDiv.style.display = 'block'; return false;
+            }
+
+            // Validar apellidos
+            var apellidos = document.getElementById('editApellidos').value.trim();
+            if (apellidos === "" || !nameRegex.test(apellidos)) {
+                errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> Los apellidos solo deben contener letras y espacios';
+                errorDiv.style.display = 'block'; return false;
+            }
+
+            var tel = document.getElementById('inputTelefono').value;
+            if (!/^9\d{8}$/.test(tel)) {
+                errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El teléfono debe tener 9 dígitos y empezar con 9';
+                errorDiv.style.display = 'block'; return false;
+            }
+            if (/^(\d)\1{8}$/.test(tel)) {
+                errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El teléfono no puede tener todos los dígitos iguales';
+                errorDiv.style.display = 'block'; return false;
+            }
+            var tipo = document.getElementById('selectTipoDoc').value;
+            var numDoc = document.getElementById('inputNumDoc').value;
+            if (tipo === 'DNI' && !/^\d{8}$/.test(numDoc)) {
+                errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El DNI debe tener exactamente 8 dígitos';
+                errorDiv.style.display = 'block'; return false;
+            }
+            if (tipo === 'RUC' && !/^(10|20)\d{9}$/.test(numDoc)) {
+                errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El RUC debe tener 11 dígitos y empezar con 10 o 20';
+                errorDiv.style.display = 'block'; return false;
+            }
+            return true;
+        }
+        document.getElementById('inputTelefono').addEventListener('input', function(e) { this.value = this.value.replace(/[^0-9]/g, ''); });
+        document.getElementById('inputNumDoc').addEventListener('input', function(e) { this.value = this.value.replace(/[^0-9]/g, ''); });
+        document.getElementById('editNombres').addEventListener('input', function(e) { this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, ''); });
+        document.getElementById('editApellidos').addEventListener('input', function(e) { this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, ''); });
+        // Inicializar validación si ya tiene tipo
+        actualizarValidacionDoc();
+    </script>
+}

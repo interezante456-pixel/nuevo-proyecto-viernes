@@ -1,0 +1,57 @@
+@model List<Final_proyecto.Models.Cliente>;
+@{
+    ViewData["Title"] = "Clientes";
+}
+<div class="page-header">
+    <h2><i class="bi bi-people-fill" style="color:var(--accent-blue);margin-right:10px;"></i>Lista de Clientes</h2>
+    <a asp-controller="Cliente" asp-action="Nuevo" class="btn-emerald" id="btnNuevoCliente">
+        <i class="bi bi-plus-lg"></i> Nuevo Cliente
+    </a>
+</div>
+<div class="card-custom">
+    <div class="card-body" style="padding:0;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Documento</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ID_Cliente</td>
+                        <td>@item.Nombres @item.Apellidos</td>
+                        <td>
+                            <span class="@(item.TipoDocumento == "RUC" ? "badge-blue" : "badge-purple")">@item.TipoDocumento</span>
+                            <span style="margin-left:4px;">@item.NumeroDocumento</span>
+                        </td>
+                        <td><i class="bi bi-telephone" style="color:var(--accent-emerald);margin-right:4px;"></i>@item.Telefono</td>
+                        <td style="color:var(--text-secondary);">@item.Correo</td>
+                        <td>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Gerente"))
+                            {
+                                <a asp-controller="Cliente" asp-action="Editar" asp-route-id="@item.ID_Cliente" class="btn-blue">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <a asp-controller="Cliente" asp-action="Eliminar" asp-route-id="@item.ID_Cliente" onclick="return confirmar()" class="btn-danger-custom">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function confirmar(){ return confirm("¿Está seguro de eliminar este Cliente?"); }
+    </script>
+}

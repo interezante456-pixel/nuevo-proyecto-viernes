@@ -1,0 +1,64 @@
+@model Final_proyecto.Models.Usuario;
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+<div class="page-header">
+    <h2><i class="bi bi-pencil" style="color:var(--accent-blue);margin-right:10px;"></i>Editar Usuario</h2>
+</div>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body">
+                <form asp-controller="Usuario" asp-action="Editar" method="post" autocomplete="off">
+                    <input asp-for="ID_Usuario" hidden />
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Nombre Completo</label>
+                            <input class="form-control-dark w-100" type="text" required asp-for="NomCompleto" id="editNomCompleto" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Nombre de Usuario</label>
+                            <input class="form-control-dark w-100" type="text" required asp-for="NomUsuario" id="editNomUsuario" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Correo</label>
+                            <input class="form-control-dark w-100" type="email" required asp-for="CorreoUsuario" id="editCorreoUsuario" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Contraseña</label>
+                            <input class="form-control-dark w-100" type="password" required asp-for="Contraseña" id="editContrasena" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-dark">Rol</label>
+                            <select class="form-select-dark w-100" asp-for="Rol_ID" asp-items="@(new SelectList(ViewBag.Roles, "ID_Rol", "NomRol"))" id="editRol">
+                                <option value="">Seleccione un Rol</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex align-items-end">
+                            <div class="form-check-dark">
+                                <input class="form-check-input" asp-for="Estado" type="checkbox" id="chkEditActivo" />
+                                <label class="form-check-label" for="chkEditActivo" style="color:var(--text-secondary);font-size:0.85rem;">
+                                    Cuenta Activa
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn-emerald" type="submit" id="btnGuardarEditUsuario"><i class="bi bi-check-lg"></i> Guardar</button>
+                        <a asp-controller="Usuario" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverEditUsuario"><i class="bi bi-arrow-left"></i> Volver</a>
+                    </div>
+                </form>
+                @if (ViewData["Mensaje"] != null)
+                {
+                    <div class="alert-custom-danger mt-3">
+                        <i class="bi bi-exclamation-circle"></i> @ViewData["Mensaje"]
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

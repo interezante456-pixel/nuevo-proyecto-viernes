@@ -1,0 +1,101 @@
+@model Final_proyecto.Models.Venta;
+@{
+    ViewData["Title"] = "Detalle de Venta";
+    var esFactura = Model.TipoComprobante == "Factura";
+}
+<div class="page-header">
+    <h2><i class="bi bi-receipt-cutoff" style="color:var(--accent-blue);margin-right:10px;"></i>Venta #@Model.NumeroComprobante</h2>
+    <a asp-controller="Venta" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverListaVentas">
+        <i class="bi bi-arrow-left"></i> Volver al Historial
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- INFO VENTA -->
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-header">
+                <i class="bi bi-info-circle" style="color:var(--accent-blue);margin-right:8px;"></i>
+                Información de Comprobante
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <span class="form-label-dark">Tipo Comprobante</span>
+                        <div>
+                            <span class="@(esFactura ? "badge-blue" : "badge-emerald")" style="font-size:0.9rem;">
+                                <i class="bi @(esFactura ? "bi-file-text" : "bi-receipt")"></i>
+                                @Model.TipoComprobante
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <span class="form-label-dark">Nro. Comprobante</span>
+                        <div style="font-weight:600;font-size:1.1rem; color: var(--text-primary);">@Model.NumeroComprobante</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <span class="form-label-dark">Cliente</span>
+                        <div style="font-weight:500;">@Model.Cliente?.Nombres @Model.Cliente?.Apellidos</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">@Model.Cliente?.TipoDocumento: @Model.Cliente?.NumeroDocumento</div>
+                        @if (Model.Cliente != null && !string.IsNullOrWhiteSpace(Model.Cliente.Telefono))
+                        {
+                            <div style="font-size:0.8rem;color:var(--text-muted);"><i class="bi bi-telephone"></i> @Model.Cliente.Telefono</div>
+                        }
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <span class="form-label-dark">Fecha y Hora de Emisión</span>
+                        <div>@Model.FechaVenta.ToString("dd/MM/yyyy HH:mm:ss")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="col-lg-4">
+        <div class="stat-card emerald h-100 d-flex flex-column justify-content-center align-items-center" style="text-align:center;padding:30px;">
+            <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+            <div class="stat-label" style="margin-bottom:8px;">MONTO TOTAL</div>
+            <div class="stat-value" style="font-size:2.2rem;">S/ @Model.MontoTotal.ToString("N2")</div>
+            <div style="margin-top:10px;font-size:0.8rem;color:var(--text-muted);">
+                @(Model.Detalles?.Count ?? 0) producto(s)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DETALLE DE PRODUCTOS -->
+<div class="card-custom mb-4">
+    <div class="card-header">
+        <i class="bi bi-box-seam" style="color:var(--accent-amber);margin-right:8px;"></i>Artículos Comprados
+    </div>
+    <div class="card-body" style="padding:0;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unit.</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Detalles != null)
+                {
+                    int i = 1;
+                    @foreach (var det in Model.Detalles)
+                    {
+                        <tr>
+                            <td>@(i++)</td>
+                            <td style="font-weight:500;">@det.Producto?.NombreProducto</td>
+                            <td>@det.Cantidad</td>
+                            <td>S/ @det.PrecioUnitario.ToString("N2")</td>
+                            <td style="font-weight:600;" class="text-end">S/ @det.Subtotal.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

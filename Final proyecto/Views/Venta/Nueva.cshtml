@@ -1,0 +1,403 @@
+@{
+    ViewData["Title"] = "Registrar Venta";
+    var restoredCart = ViewBag.RestoredCart ?? "[]";
+}
+
+<div class="page-header">
+    <h2><i class="bi bi-cart-plus-fill" style="color:var(--accent-emerald);margin-right:10px;"></i>Registrar Nueva Venta</h2>
+    <a asp-controller="Venta" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverVentas">
+        <i class="bi bi-arrow-left"></i> Volver al Historial
+    </a>
+</div>
+
+<form asp-controller="Venta" asp-action="Nueva" method="post" id="ventaForm" onsubmit="return validarFinalizacion()">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-4">
+        <!-- COLUMNA IZQUIERDA (DATOS CLIENTE Y COMPROBANTE + BUSCAR) -->
+        <div class="col-lg-7 col-xl-8">
+            <!-- CLIENT SECTION -->
+            <div class="card-custom mb-4">
+                <div class="card-header">
+                    <i class="bi bi-person-bounding-box" style="color:var(--accent-purple);margin-right:8px;"></i>
+                    Datos del Comprobante y Cliente
+                </div>
+                <div class="card-body">
+                    <!-- TIPO COMPROBANTE -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label-dark">Tipo de Comprobante</label>
+                            <select name="tipoComprobante" class="form-select-dark w-100" required id="selectTipoComp" onchange="actualizarInterfazComprobante()">
+                                <option value="Boleta" selected>Boleta de Venta</option>
+                                <option value="Factura">Factura</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN DINÁMICA DE CLIENTE -->
+                    <div class="border-top pt-3 mt-2">
+                        <h5 class="mb-3" style="color: var(--text-primary); font-size: 1rem;"><i class="bi bi-person-fill" style="margin-right: 6px; color: var(--accent-blue);"></i>Información del Cliente</h5>
+                        
+                        <!-- Campos para Boleta -->
+                        <div id="grupoBoleta" class="mb-3">
+                            <label class="form-label-dark" id="lblBoletaCliente">Nombre del Cliente</label>
+                            <input name="clienteNombres" type="text" class="form-control-dark w-100" placeholder="Ej: Juan Pérez Celis (Dejar vacío para Público General)" id="inputBoletaCliente" value="@ViewBag.ClienteNombres" />
+                            <small class="text-muted d-block mt-1">Si dejas esta casilla en blanco, la boleta se emitirá para Público General de forma automática.</small>
+                        </div>
+
+                        <!-- Campos para Factura -->
+                        <div id="grupoFactura" style="display:none;">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label-dark">Razón Social</label>
+                                    <input name="clienteNombresFactura" type="text" class="form-control-dark w-100" placeholder="Ej: Inversiones Mi Cholo S.A.C." id="inputRazonSocial" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-dark">RUC (11 dígitos)</label>
+                                    <input name="numeroDocumento" type="text" class="form-control-dark w-100" placeholder="Ej: 20147852369" maxlength="11" id="inputRuc" value="@ViewBag.NumeroDocumento" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-dark">Celular (9 dígitos)</label>
+                                    <input name="telefono" type="text" class="form-control-dark w-100" placeholder="Ej: 987654321" maxlength="9" id="inputTelefono" value="@ViewBag.Telefono" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="errorVenta" class="alert-custom-danger" style="display:none;margin-bottom:16px;"></div>
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert-custom-danger mb-4">
+                            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+            <!-- BUSQUEDA -->
+            <div class="card-custom mb-4" style="overflow: visible !important;">
+                <div class="card-body bg-glass p-4" style="overflow: visible !important;">
+                    <label class="form-label-dark" style="font-size: 0.95rem; font-weight: 600;"><i class="bi bi-search" style="margin-right: 6px; color: var(--accent-emerald);"></i>Buscar Producto por Nombre</label>
+                    <div class="position-relative mt-2">
+                        <input type="text" id="buscadorProductos" class="form-control-dark w-100" style="padding: 12px 16px; font-size: 1rem;" placeholder="Escriba el nombre del producto..." autocomplete="off" />
+                        <div id="sugerencias" class="list-group position-absolute w-100 shadow mt-2" style="z-index: 1000; display: none; max-height: 250px; overflow-y: auto; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (PRODUCTOS EN VENTA / CARRITO) -->
+        <div class="col-lg-5 col-xl-4">
+            <div class="card-custom">
+                <div class="card-header">
+                    <i class="bi bi-cart3" style="color:var(--accent-blue);margin-right:8px;"></i>
+                    Productos en Venta
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <table class="table-dark-custom" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px 8px; font-size: 0.75rem;">Producto</th>
+                                <th style="width:65px; padding: 10px 4px; font-size: 0.75rem; text-align: center;">Cant.</th>
+                                <th style="width:80px; padding: 10px 4px; font-size: 0.75rem; text-align: center;">P. Unit.</th>
+                                <th style="width:80px; padding: 10px 8px; font-size: 0.75rem;" class="text-end">Subtotal</th>
+                                <th style="width:40px; padding: 10px 4px;" class="text-center"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="emptyRow">
+                                <td colspan="5" class="text-center text-muted p-4" style="font-size: 0.8rem;">
+                                    <i class="bi bi-basket" style="font-size:1.8rem;display:block;margin-bottom:8px;"></i>
+                                    No ha agregado productos a esta venta
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end" style="font-size: 0.85rem; padding: 12px 6px;">TOTAL:</th>
+                                <th class="text-end" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-emerald); padding: 12px 8px;" id="granTotal">S/ 0.00</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- REGISTRAR VENTA BUTTON -->
+            <div class="d-grid gap-2 mt-3">
+                <button type="submit" class="btn-emerald justify-content-center" style="font-size: 1.1rem; padding: 12px;" id="btnRegistrarVenta" disabled>
+                    <i class="bi bi-check-circle-fill"></i> Registrar Venta
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const inputBuscador = document.getElementById('buscadorProductos');
+        const sugerenciasCaja = document.getElementById('sugerencias');
+        const tbody = document.querySelector('#itemsTable tbody');
+        const emptyRow = document.getElementById('emptyRow');
+        const granTotalEl = document.getElementById('granTotal');
+        const btnRegistrarVenta = document.getElementById('btnRegistrarVenta');
+
+        let timeout = null;
+
+        inputBuscador.addEventListener('input', function() {
+            clearTimeout(timeout);
+            const q = this.value.trim();
+            if(q.length < 2) {
+                sugerenciasCaja.style.display = 'none';
+                return;
+            }
+
+            timeout = setTimeout(() => {
+                fetch(`/Venta/BuscarProductos?q=${encodeURIComponent(q)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        sugerenciasCaja.innerHTML = '';
+                        if(data.length === 0) {
+                            sugerenciasCaja.innerHTML = '<div style="padding: 10px 14px; color: var(--text-muted);">No se encontraron productos</div>';
+                        } else {
+                            data.forEach(p => {
+                                const btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.style.width = '100%';
+                                btn.style.border = 'none';
+                                btn.style.background = 'transparent';
+                                btn.style.textAlign = 'left';
+                                btn.style.padding = '10px 14px';
+                                btn.style.color = 'var(--text-primary)';
+                                btn.style.transition = 'background 0.2s';
+                                btn.style.display = 'flex';
+                                btn.style.justifyContent = 'space-between';
+                                btn.style.alignItems = 'center';
+                                btn.style.borderBottom = '1px solid var(--border-color)';
+
+                                btn.addEventListener('mouseover', () => btn.style.background = 'rgba(16, 185, 129, 0.08)');
+                                btn.addEventListener('mouseout', () => btn.style.background = 'transparent');
+
+                                btn.innerHTML = `
+                                    <div>
+                                        <strong style="color:var(--text-primary);">${p.nombre}</strong>
+                                        <small style="color:var(--text-muted); display:block; font-size: 0.75rem;">Stock disp: ${p.stock}</small>
+                                    </div>
+                                    <span class="badge-emerald">S/ ${p.precio.toFixed(2)}</span>
+                                `;
+                                btn.onclick = () => {
+                                    agregarFila(p.id, p.nombre, p.precio, p.stock);
+                                    inputBuscador.value = '';
+                                    sugerenciasCaja.style.display = 'none';
+                                    inputBuscador.focus();
+                                };
+                                sugerenciasCaja.appendChild(btn);
+                            });
+                        }
+                        sugerenciasCaja.style.display = 'block';
+                    });
+            }, 300);
+        });
+
+        document.addEventListener('click', function(e) {
+            if(!inputBuscador.contains(e.target) && !sugerenciasCaja.contains(e.target)) {
+                sugerenciasCaja.style.display = 'none';
+            }
+        });
+
+        function agregarFila(id, nombre, precio, stockMaximo) {
+            const existingRow = document.querySelector(`tr[data-id="${id}"]`);
+            if(existingRow) {
+                const qtyInput = existingRow.querySelector('input[name="cantidades"]');
+                const val = parseInt(qtyInput.value) + 1;
+                if (val <= stockMaximo) {
+                    qtyInput.value = val;
+                    actualizarFila(existingRow);
+                } else {
+                    alert('No se puede exceder el stock disponible de ' + stockMaximo + ' unidades.');
+                }
+                return;
+            }
+
+            if(emptyRow) emptyRow.style.display = 'none';
+            btnRegistrarVenta.disabled = false;
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-id', id);
+            
+            tr.innerHTML = `
+                <td style="padding: 10px 8px; vertical-align: middle;">
+                    <input type="hidden" name="productoIds" value="${id}" />
+                    <span style="font-weight:600; font-size: 0.85rem; display: block; line-height: 1.2;">${nombre}</span>
+                    <small style="color:var(--text-muted); display:block; font-size:0.72rem; margin-top: 2px;">Stock: ${stockMaximo}</small>
+                </td>
+                <td style="padding: 10px 4px; vertical-align: middle; text-align: center;">
+                    <input type="number" name="cantidades" class="form-control-dark text-center" style="width: 55px; padding: 4px 6px; font-size: 0.85rem;" value="1" min="1" max="${stockMaximo}" onchange="actualizarFila(this.closest('tr'))" onkeyup="actualizarFila(this.closest('tr'))" />
+                </td>
+                <td style="padding: 10px 4px; vertical-align: middle; text-align: center;">
+                    <input type="number" name="precios" class="form-control-dark text-center" style="width: 75px; padding: 4px 6px; font-size: 0.85rem;" step="0.01" value="${precio.toFixed(2)}" readonly />
+                </td>
+                <td class="text-end subtotal-cell" style="font-weight:600; padding: 10px 8px; font-size: 0.85rem; vertical-align: middle;">S/ ${precio.toFixed(2)}</td>
+                <td class="text-center" style="padding: 10px 4px; vertical-align: middle;">
+                    <button type="button" class="btn-danger-custom" style="padding: 4px 8px; font-size: 0.8rem;" onclick="quitarFila(this.closest('tr'))"><i class="bi bi-trash"></i></button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            actualizarTotales();        }
+
+        function actualizarFila(tr) {
+            const qtyInput = tr.querySelector('input[name="cantidades"]');
+            let cant = parseFloat(qtyInput.value) || 0;
+            const maxVal = parseFloat(qtyInput.max) || 0;
+
+            if (cant > maxVal) {
+                cant = maxVal;
+                qtyInput.value = maxVal;
+            }
+
+            const precio = parseFloat(tr.querySelector('input[name="precios"]').value) || 0;
+            const subtotal = cant * precio;
+            tr.querySelector('.subtotal-cell').textContent = 'S/ ' + subtotal.toFixed(2);
+            actualizarTotales();
+        }
+
+        function quitarFila(tr) {
+            tr.remove();
+            if(tbody.querySelectorAll('tr[data-id]').length === 0) {
+                if(emptyRow) emptyRow.style.display = '';
+                btnRegistrarVenta.disabled = true;
+            }
+            actualizarTotales();
+        }
+
+        function actualizarTotales() {
+            let total = 0;
+            const rows = tbody.querySelectorAll('tr[data-id]');
+            rows.forEach(tr => {
+                const cant = parseFloat(tr.querySelector('input[name="cantidades"]').value) || 0;
+                const precio = parseFloat(tr.querySelector('input[name="precios"]').value) || 0;
+                total += (cant * precio);
+            });
+            granTotalEl.textContent = 'S/ ' + total.toFixed(2);
+        }
+
+        // CONTROL DE INTERFAZ POR COMPROBANTE
+        function actualizarInterfazComprobante() {
+            const comp = document.getElementById('selectTipoComp').value;
+            const grupoBoleta = document.getElementById('grupoBoleta');
+            const grupoFactura = document.getElementById('grupoFactura');
+
+            const inputBoletaCliente = document.getElementById('inputBoletaCliente');
+            const inputRazonSocial = document.getElementById('inputRazonSocial');
+            const inputRuc = document.getElementById('inputRuc');
+            const inputTelefono = document.getElementById('inputTelefono');
+
+            if (comp === 'Factura') {
+                grupoBoleta.style.display = 'none';
+                grupoFactura.style.display = 'block';
+
+                inputBoletaCliente.required = false;
+                inputRazonSocial.required = true;
+                inputRuc.required = true;
+                inputTelefono.required = true;
+
+                // Mapear nombres a input correcto para el post back
+                inputBoletaCliente.name = "_clienteNombresBoleta"; // Desactivar name para evitar conflicto
+                inputRazonSocial.name = "clienteNombres";
+            } else {
+                grupoBoleta.style.display = 'block';
+                grupoFactura.style.display = 'none';
+
+                inputBoletaCliente.required = false;
+                inputRazonSocial.required = false;
+                inputRuc.required = false;
+                inputTelefono.required = false;
+
+                inputBoletaCliente.name = "clienteNombres";
+                inputRazonSocial.name = "_clienteNombresFactura";
+            }
+        }
+
+        function validarFinalizacion() {
+            const errorDiv = document.getElementById('errorVenta');
+            errorDiv.style.display = 'none';
+
+            const comp = document.getElementById('selectTipoComp').value;
+
+            if (comp === 'Factura') {
+                const razon = document.getElementById('inputRazonSocial').value.trim();
+                const ruc = document.getElementById('inputRuc').value.trim();
+                const tel = document.getElementById('inputTelefono').value.trim();
+
+                if (!razon) {
+                    errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> Ingrese la Razón Social.';
+                    errorDiv.style.display = 'block'; return false;
+                }
+                if (!ruc) {
+                    errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> Ingrese el RUC.';
+                    errorDiv.style.display = 'block'; return false;
+                }
+                if (!tel) {
+                    errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> Ingrese el número celular.';
+                    errorDiv.style.display = 'block'; return false;
+                }
+
+                // Validar RUC
+                if (!/^(10|20)\d{9}$/.test(ruc)) {
+                    errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El RUC debe tener 11 dígitos y empezar con 10 o 20.';
+                    errorDiv.style.display = 'block'; return false;
+                }
+
+                // Validar celular
+                if (!/^9\d{8}$/.test(tel)) {
+                    errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El celular debe tener 9 dígitos y empezar con 9.';
+                    errorDiv.style.display = 'block'; return false;
+                }
+                if (/^(\d)\1{8}$/.test(tel)) {
+                    errorDiv.innerHTML = '<i class="bi bi-exclamation-circle"></i> El celular no puede ser un número repetido como 999999999.';
+                    errorDiv.style.display = 'block'; return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Restringir inputs a números
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputRuc = document.getElementById('inputRuc');
+            const inputTelefono = document.getElementById('inputTelefono');
+
+            if (inputRuc) {
+                inputRuc.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                });
+            }
+            if (inputTelefono) {
+                inputTelefono.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                });
+            }
+
+            // Restore Cart if validation failed
+            const restoredCartJson = '@Html.Raw(restoredCart)';
+            const restoredItems = JSON.parse(restoredCartJson);
+            
+            if (restoredItems && restoredItems.length > 0) {
+                restoredItems.forEach(item => {
+                    agregarFila(item.id, item.nombre, item.precio, item.stockMaximo);
+                    const row = document.querySelector(`tr[data-id="${item.id}"]`);
+                    if (row) {
+                        const qtyInput = row.querySelector('input[name="cantidades"]');
+                        qtyInput.value = item.cantidad;
+                        actualizarFila(row);
+                    }
+                });
+            }
+
+            actualizarInterfazComprobante();
+        });
+    </script>
+}

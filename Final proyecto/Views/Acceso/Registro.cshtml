@@ -1,0 +1,86 @@
+@model Final_proyecto.ViewModels.UsuarioVM;
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registro - Tienda Mi Cholo S.A.C</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card" style="width:480px;">
+            <div class="login-logo">
+                <div class="logo-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <h2>Crear Cuenta</h2>
+                <p>Tienda Mi Cholo S.A.C</p>
+            </div>
+
+            <form asp-controller="Acceso" asp-action="Registro" method="post" autocomplete="off">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-dark">Nombre Completo</label>
+                        <input class="form-control-dark w-100" type="text" placeholder="Juan Pérez" required asp-for="NomCompleto" id="regNomCompleto" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-dark">Nombre de Usuario</label>
+                        <input class="form-control-dark w-100" type="text" placeholder="juanperez" required asp-for="NomUsuario" id="regNomUsuario" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-dark">Correo Electrónico</label>
+                    <input class="form-control-dark w-100" type="email" placeholder="correo@ejemplo.com" required asp-for="CorreoUsuario" id="regCorreo" />
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-dark">Contraseña</label>
+                        <input class="form-control-dark w-100" type="password" placeholder="••••••••" required asp-for="Contraseña" id="regPassword" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label-dark">Repetir Contraseña</label>
+                        <input class="form-control-dark w-100" type="password" placeholder="••••••••" required asp-for="RepiteContraseña" id="regPassword2" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-dark">Rol</label>
+                    <select class="form-select-dark w-100" asp-for="Rol_ID" asp-items="@(new SelectList(ViewBag.Roles, "ID_Rol", "NomRol"))" id="regRol">
+                        <option value="">Seleccione un Rol</option>
+                    </select>
+                </div>
+                <div class="mb-4 form-check-dark">
+                    <input class="form-check-input" asp-for="Estado" type="checkbox" id="chkActivo" />
+                    <label class="form-check-label" for="chkActivo" style="color:var(--text-secondary);font-size:0.85rem;">
+                        Cuenta Activa
+                    </label>
+                </div>
+                <div class="d-grid mb-3">
+                    <button class="btn-emerald justify-content-center" type="submit" id="btnRegistro" style="padding:13px;font-size:0.95rem;">
+                        <i class="bi bi-person-plus"></i> Registrarse
+                    </button>
+                </div>
+            </form>
+
+            @if (ViewData["Mensaje"] != null)
+            {
+                <div class="alert-custom-danger" role="alert">
+                    <i class="bi bi-exclamation-circle"></i> @ViewData["Mensaje"]
+                </div>
+            }
+
+            <div class="text-center" style="margin-top:18px;">
+                <span style="color:var(--text-muted);font-size:0.85rem;">¿Ya tienes una cuenta?</span>
+                <a asp-controller="Acceso" asp-action="Login" style="color:var(--accent-emerald);font-weight:600;font-size:0.85rem;text-decoration:none;" id="linkLogin">
+                    Iniciar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

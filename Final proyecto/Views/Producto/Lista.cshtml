@@ -1,0 +1,262 @@
+@model List<Final_proyecto.Models.Producto>;
+@{
+    ViewData["Title"] = "Productos";
+}
+<div class="page-header">
+    <h2><i class="bi bi-box-seam-fill" style="color:var(--accent-amber);margin-right:10px;"></i>Lista de Productos</h2>
+    @if (User.IsInRole("Administrador") || User.IsInRole("Gerente"))
+    {
+        <a asp-controller="Producto" asp-action="Nuevo" class="btn-emerald" id="btnNuevoProducto">
+            <i class="bi bi-plus-lg"></i> Nuevo Producto
+        </a>
+    }
+</div>
+
+<!-- BUSCADOR -->
+<div class="card-custom mb-4" style="background: rgba(30, 41, 59, 0.45);">
+    <div class="card-body p-3">
+        <form asp-controller="Producto" asp-action="Lista" method="get" class="row g-2 align-items-center">
+            <div class="col-md-9 col-sm-8">
+                <div class="position-relative">
+                    <input type="text" name="buscar" class="form-control-dark w-100" style="padding-left: 40px;" placeholder="Buscar producto por nombre o descripción..." value="@ViewBag.Buscar" autocomplete="off" />
+                    <i class="bi bi-search position-absolute" style="left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-4 d-flex gap-2">
+                <button type="submit" class="btn-emerald flex-grow-1 justify-content-center" style="padding: 10px 16px;"><i class="bi bi-search"></i> Buscar</button>
+                @if (!string.IsNullOrEmpty(ViewBag.Buscar))
+                {
+                    <a asp-controller="Producto" asp-action="Lista" class="btn-outline-light-custom justify-content-center" style="padding: 10px 16px;"><i class="bi bi-x-circle"></i> Limpiar</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-body" style="padding:0;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>P. Compra</th>
+                    <th>P. Venta</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ID_Producto</td>
+                        <td>
+                            <div style="font-weight:600;">@item.NombreProducto</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">@item.Descripcion</div>
+                        </td>
+                        <td><span class="badge-amber">@item.Categoria.NombreCategoria</span></td>
+                        <td>S/ @item.PrecioCompra.ToString("N2")</td>
+                        <td style="font-weight:600;">S/ @item.PrecioVenta.ToString("N2")</td>
+                        <td>
+                            @if (item.Stock <= 5)
+                            {
+                                <span class="badge-red">@item.Stock unid.</span>
+                            }
+                            else if (item.Stock <= 10)
+                            {
+                                <span class="badge-amber">@item.Stock unid.</span>
+                            }
+                            else
+                            {
+                                <span class="badge-emerald">@item.Stock unid.</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.Estado)
+                            {
+                                <span class="badge-emerald">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge-red">Inactivo</span>
+                            }
+                        </td>
+                        <td>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Gerente"))
+                            {
+                                <form asp-controller="Producto" asp-action="CambiarEstado" asp-route-id="@item.ID_Producto" method="post" style="display:inline;">
+                                    @if (item.Estado)
+                                    {
+                                        <button type="submit" class="btn-danger-custom" style="padding: 6px 12px; min-width: 120px; justify-content: center;" title="Desactivar producto">
+                                            <i class="bi bi-toggle-on"></i> Desactivar
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn-emerald" style="padding: 6px 12px; min-width: 120px; justify-content: center;" title="Activar producto">
+                                            <i class="bi bi-toggle-off"></i> Activar
+                                        </button>
+                                    }
+                                </form>
+                                <a asp-controller="Producto" asp-action="Editar" asp-route-id="@item.ID_Producto" class="btn-blue" style="padding: 6px 12px;">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <a asp-controller="Producto" asp-action="Eliminar" asp-route-id="@item.ID_Producto" onclick="return confirmar()" class="btn-danger-custom" style="padding: 6px 12px;">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .pagination .page-link {
+        background: rgba(30, 41, 59, 0.45) !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+        padding: 8px 14px;
+        transition: all 0.2s ease;
+    }
+    .pagination .page-link:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+        color: var(--text-primary) !important;
+    }
+    .pagination .page-item.active .page-link {
+        background: var(--accent-emerald) !important;
+        border-color: var(--accent-emerald) !important;
+        color: #ffffff !important;
+        font-weight: 600;
+    }
+    .pagination .page-item.disabled .page-link {
+        background: rgba(30, 41, 59, 0.2) !important;
+        border-color: rgba(255, 255, 255, 0.05) !important;
+        color: var(--text-muted) !important;
+        cursor: not-allowed;
+    }
+</style>
+
+@{
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int totalPaginas = ViewBag.TotalPaginas ?? 1;
+    int totalRegistros = ViewBag.TotalRegistros ?? 0;
+    int pageSize = ViewBag.PageSize ?? 15;
+    string buscar = ViewBag.Buscar ?? "";
+
+    int maxPaginasVisibles = 5;
+    int inicioPagina = Math.Max(1, paginaActual - (maxPaginasVisibles / 2));
+    int finPagina = Math.Min(totalPaginas, inicioPagina + maxPaginasVisibles - 1);
+    if (finPagina - inicioPagina + 1 < maxPaginasVisibles)
+    {
+        inicioPagina = Math.Max(1, finPagina - maxPaginasVisibles + 1);
+    }
+
+    int primerRegistro = totalRegistros == 0 ? 0 : (paginaActual - 1) * pageSize + 1;
+    int ultimoRegistro = Math.Min(paginaActual * pageSize, totalRegistros);
+}
+
+@if (totalPaginas > 1)
+{
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-4 mb-4 gap-3">
+        <div class="text-muted" style="font-size: 0.9rem;">
+            Mostrando <span class="text-white font-weight-bold">@primerRegistro</span> a <span class="text-white font-weight-bold">@ultimoRegistro</span> de <span class="text-white font-weight-bold">@totalRegistros</span> productos
+        </div>
+        <nav aria-label="Paginación de productos">
+            <ul class="pagination justify-content-center mb-0 gap-1">
+                <!-- Anterior -->
+                @if (paginaActual > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Lista" asp-route-buscar="@buscar" asp-route-pagina="@(paginaActual - 1)" aria-label="Anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                    </li>
+                }
+
+                <!-- Primera página -->
+                @if (inicioPagina > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Lista" asp-route-buscar="@buscar" asp-route-pagina="1">1</a>
+                    </li>
+                    @if (inicioPagina > 2)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                }
+
+                <!-- Rango de páginas visibles -->
+                @for (int i = inicioPagina; i <= finPagina; i++)
+                {
+                    if (i == paginaActual)
+                    {
+                        <li class="page-item active">
+                            <span class="page-link">@i</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="Lista" asp-route-buscar="@buscar" asp-route-pagina="@i">@i</a>
+                        </li>
+                    }
+                }
+
+                <!-- Última página -->
+                @if (finPagina < totalPaginas)
+                {
+                    @if (finPagina < totalPaginas - 1)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Lista" asp-route-buscar="@buscar" asp-route-pagina="@totalPaginas">@totalPaginas</a>
+                    </li>
+                }
+
+                <!-- Siguiente -->
+                @if (paginaActual < totalPaginas)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Lista" asp-route-buscar="@buscar" asp-route-pagina="@(paginaActual + 1)" aria-label="Siguiente">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+}
+else if (totalRegistros > 0)
+{
+    <div class="text-muted mt-3 text-start" style="font-size: 0.9rem;">
+        Mostrando todos los <span class="text-white font-weight-bold">@totalRegistros</span> productos
+    </div>
+}
+@section Scripts {
+    <script>
+        function confirmar(){ return confirm("¿Está seguro de eliminar este Producto?"); }
+    </script>
+}

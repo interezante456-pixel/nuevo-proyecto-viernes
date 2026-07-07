@@ -1,0 +1,75 @@
+@model Final_proyecto.Models.Producto;
+@{
+    ViewData["Title"] = "Nuevo Producto";
+}
+<div class="page-header">
+    <h2><i class="bi bi-plus-circle" style="color:var(--accent-emerald);margin-right:10px;"></i>Nuevo Producto</h2>
+</div>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body">
+                <form asp-controller="Producto" asp-action="Nuevo" method="post" autocomplete="off">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert-custom-danger mb-3">
+                            <i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px;"></i>
+                            <div asp-validation-summary="All" style="display: inline-block; text-align: left;"></div>
+                        </div>
+                    }
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label-dark">Nombre del Producto</label>
+                            <input class="form-control-dark w-100" asp-for="NombreProducto" type="text" required placeholder="Ej: Arroz Extra 5kg" id="inputNomProducto" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Categoría</label>
+                            <select asp-for="Categoria_ID" class="form-select-dark w-100" required id="selectCategoria">
+                                <option value="">Seleccione</option>
+                                @foreach (var cat in ViewBag.Categorias)
+                                {
+                                    <option value="@cat.ID_Categoria">@cat.NombreCategoria</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-dark">Descripción</label>
+                        <input class="form-control-dark w-100" asp-for="Descripcion" type="text" placeholder="Descripción breve del producto" id="inputDescProducto" />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Precio Compra (S/)</label>
+                            <input class="form-control-dark w-100" asp-for="PrecioCompra" type="number" step="0.01" min="0.01" required placeholder="0.00" id="inputPrecioCompra" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Precio Venta (S/)</label>
+                            <input class="form-control-dark w-100" asp-for="PrecioVenta" type="number" step="0.01" min="0.01" required placeholder="0.00" id="inputPrecioVenta" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-dark">Stock Inicial</label>
+                            <input class="form-control-dark w-100" asp-for="Stock" type="number" min="0" required placeholder="0" id="inputStock" />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn-emerald" type="submit" id="btnGuardarProducto"><i class="bi bi-check-lg"></i> Guardar</button>
+                        <a asp-controller="Producto" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverProducto"><i class="bi bi-arrow-left"></i> Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnGuardarProducto').closest('form').addEventListener('submit', function (e) {
+            const pc = parseFloat(document.getElementById('inputPrecioCompra').value) || 0;
+            const pv = parseFloat(document.getElementById('inputPrecioVenta').value) || 0;
+            if (pv < pc) {
+                e.preventDefault();
+                alert('¡Error! El precio de venta no puede ser menor al precio de compra.');
+            }
+        });
+    </script>
+}

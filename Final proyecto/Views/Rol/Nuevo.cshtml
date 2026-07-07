@@ -1,0 +1,25 @@
+@model Final_proyecto.Models.Rol;
+@{
+    ViewData["Title"] = "Nuevo Rol";
+}
+<div class="page-header">
+    <h2><i class="bi bi-plus-circle" style="color:var(--accent-emerald);margin-right:10px;"></i>Nuevo Rol</h2>
+</div>
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card-custom">
+            <div class="card-body">
+                <form asp-controller="Rol" asp-action="Nuevo" method="post" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label-dark">Nombre del Rol</label>
+                        <input class="form-control-dark w-100" asp-for="NomRol" type="text" required placeholder="Ej: Supervisor" id="inputNomRol" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn-emerald" type="submit" id="btnGuardarRol"><i class="bi bi-check-lg"></i> Guardar</button>
+                        <a asp-controller="Rol" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverRol"><i class="bi bi-arrow-left"></i> Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

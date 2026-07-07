@@ -1,0 +1,29 @@
+@model Final_proyecto.Models.Categoria;
+@{
+    ViewData["Title"] = "Nueva Categoría";
+}
+<div class="page-header">
+    <h2><i class="bi bi-plus-circle" style="color:var(--accent-emerald);margin-right:10px;"></i>Nueva Categoría</h2>
+</div>
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card-custom">
+            <div class="card-body">
+                <form asp-controller="Categoria" asp-action="Nuevo" method="post" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label-dark">Nombre de Categoría</label>
+                        <input class="form-control-dark w-100" asp-for="NombreCategoria" type="text" required placeholder="Ej: Bebidas" id="inputNomCategoria" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-dark">Descripción</label>
+                        <input class="form-control-dark w-100" asp-for="Descripcion" type="text" placeholder="Descripción breve" id="inputDescCategoria" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn-emerald" type="submit" id="btnGuardarCategoria"><i class="bi bi-check-lg"></i> Guardar</button>
+                        <a asp-controller="Categoria" asp-action="Lista" class="btn-outline-light-custom" id="btnVolverCategoria"><i class="bi bi-arrow-left"></i> Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

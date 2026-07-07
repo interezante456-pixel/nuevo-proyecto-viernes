@@ -1,0 +1,57 @@
+@model List<Final_proyecto.Models.Usuario>;
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="page-header">
+    <h2><i class="bi bi-person-gear" style="color:var(--accent-blue);margin-right:10px;"></i>Lista de Usuarios</h2>
+    <a asp-controller="Usuario" asp-action="Nuevo" class="btn-emerald" id="btnNuevoUsuario">
+        <i class="bi bi-plus-lg"></i> Nuevo Usuario
+    </a>
+</div>
+<div class="card-custom">
+    <div class="card-body" style="padding:0;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ID_Usuario</td>
+                        <td>@item.NomCompleto</td>
+                        <td>@item.NomUsuario</td>
+                        <td>@item.CorreoUsuario</td>
+                        <td><span class="badge-purple">@item.Rol.NomRol</span></td>
+                        <td>
+                            <span class="@(item.Estado ? "badge-emerald" : "badge-red")">
+                                @(item.Estado ? "Activo" : "Inactivo")
+                            </span>
+                        </td>
+                        <td>
+                            <a asp-controller="Usuario" asp-action="Editar" asp-route-id="@item.ID_Usuario" class="btn-blue">
+                                <i class="bi bi-pencil"></i> Editar
+                            </a>
+                            <a asp-controller="Usuario" asp-action="Eliminar" asp-route-id="@item.ID_Usuario" onclick="return confirmar()" class="btn-danger-custom">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function confirmar(){ return confirm("¿Está seguro de eliminar este Usuario?"); }
+    </script>
+}

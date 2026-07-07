@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="page-header">
+    <h2><i class="bi bi-grid-1x2-fill" style="color:var(--accent-emerald);margin-right:10px;"></i>Dashboard</h2>
+    <span class="badge-emerald"><i class="bi bi-clock"></i> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+</div>
+
+<!-- STAT CARDS -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card emerald">
+            <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+            <div class="stat-value">S/ @(((decimal)ViewBag.IngresoHoy).ToString("N2"))</div>
+            <div class="stat-label">Ingresos Hoy</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card blue">
+            <div class="stat-icon"><i class="bi bi-cart-check"></i></div>
+            <div class="stat-value">@ViewBag.VentasHoy</div>
+            <div class="stat-label">Ventas Hoy</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card purple">
+            <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+            <div class="stat-value">@ViewBag.TotalVentas</div>
+            <div class="stat-label">Total Ventas</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card amber">
+            <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+            <div class="stat-value">@ViewBag.TotalProductos</div>
+            <div class="stat-label">Productos</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card red">
+            <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="stat-value">@ViewBag.ProductosBajoStock</div>
+            <div class="stat-label">Stock Bajo</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="stat-card blue">
+            <div class="stat-icon"><i class="bi bi-people"></i></div>
+            <div class="stat-value">@ViewBag.TotalClientes</div>
+            <div class="stat-label">Clientes</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ÚLTIMAS VENTAS -->
+    <div class="col-lg-7">
+        <div class="card-custom">
+            <div class="card-header">
+                <i class="bi bi-clock-history" style="color:var(--accent-blue);margin-right:8px;"></i>
+                Últimas Ventas
+            </div>
+            <div class="card-body" style="padding:0;">
+                <table class="table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Comprobante</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.UltimasVentas != null)
+                        {
+                            @foreach (var venta in (List<Final_proyecto.Models.Venta>)ViewBag.UltimasVentas)
+                            {
+                                <tr>
+                                    <td>@venta.ID_Venta</td>
+                                    <td>@venta.Cliente?.Nombres @venta.Cliente?.Apellidos</td>
+                                    <td>
+                                        <span class="@(venta.TipoComprobante == "Factura" ? "badge-blue" : "badge-emerald")">
+                                            @venta.TipoComprobante
+                                        </span>
+                                    </td>
+                                    <td>@venta.FechaVenta.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td style="font-weight:600;">S/ @venta.MontoTotal.ToString("N2")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+                @if (ViewBag.UltimasVentas == null || ((List<Final_proyecto.Models.Venta>)ViewBag.UltimasVentas).Count == 0)
+                {
+                    <div style="text-align:center;padding:40px;color:var(--text-muted);">
+                        <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:10px;"></i>
+                        No hay ventas registradas aún
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCTOS BAJO STOCK -->
+    <div class="col-lg-5">
+        <div class="card-custom">
+            <div class="card-header">
+                <i class="bi bi-exclamation-triangle" style="color:var(--accent-red);margin-right:8px;"></i>
+                Productos con Bajo Stock
+            </div>
+            <div class="card-body" style="padding:0;">
+                <table class="table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.ListaProductosBajoStock != null)
+                        {
+                            @foreach (var prod in (List<Final_proyecto.Models.Producto>)ViewBag.ListaProductosBajoStock)
+                            {
+                                <tr>
+                                    <td>@prod.NombreProducto</td>
+                                    <td><span class="badge-amber">@prod.Categoria?.NombreCategoria</span></td>
+                                    <td>
+                                        <span class="@(prod.Stock <= 5 ? "stock-low" : "stock-medium")">
+                                            @prod.Stock unid.
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+                @if (ViewBag.ListaProductosBajoStock == null || ((List<Final_proyecto.Models.Producto>)ViewBag.ListaProductosBajoStock).Count == 0)
+                {
+                    <div style="text-align:center;padding:40px;color:var(--text-muted);">
+                        <i class="bi bi-check-circle" style="font-size:2rem;display:block;margin-bottom:10px;color:var(--accent-emerald);"></i>
+                        Todos los productos tienen stock suficiente
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
